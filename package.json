@@ -1,0 +1,31 @@
+{
+  "name": "passport-navcom",
+  "version": "1.0.0",
+  "description": "Passport strategy for Sign in with NAVCOM (OAuth 2.1 + PKCE S256).",
+  "main": "lib/strategy.js",
+  "license": "MIT",
+  "keywords": [
+    "passport",
+    "navcom",
+    "oidc",
+    "oauth",
+    "star-citizen"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Wild-Knight-Squadron/passport-navcom.git"
+  },
+  "homepage": "https://navcom.ai/developers",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "passport-oauth2": "^1.8.0"
+  },
+  "peerDependencies": {
+    "passport": ">=0.6.0"
+  }
+}
