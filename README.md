@@ -1,15 +1,25 @@
-# Sign in with NAVCOM — Passport
+# passport-navcom
 
-Let players sign into your site with the same NAVCOM account they use for Star Citizen identity. After they approve your app, you get a stable `sub` and (if they share it) their verified RSI handle.
+Passport strategy for **Sign in with NAVCOM**. PKCE S256 only. Default scopes: `openid profile rsi.profile`.
 
-This is a [Passport](https://www.passportjs.org/) strategy. It uses **Authorization Code + PKCE S256** only. There is no client-credentials helper.
+There is **no** `client_credentials` helper. This ticket does **not** npm-publish (no invented npm org). Clone the public repo:
 
-## 5-minute path
+```bash
+git clone https://github.com/Wild-Knight-Squadron/passport-navcom.git
+```
 
-1. Sign in at [navcom.ai/developers](https://navcom.ai/developers) and register an app. Add your callback URL (https, or `http://localhost` while you develop). Copy the `client_id`. Confidential apps also get a secret — copy it once.
-2. Install this package (`npm install passport-navcom`) or clone [github.com/Wild-Knight-Squadron/passport-navcom](https://github.com/Wild-Knight-Squadron/passport-navcom).
-3. Send the player to NAVCOM with PKCE S256. Default scopes: `openid profile rsi` (verified handle).
-4. On the callback, exchange the code, then call userinfo (or `GET /oauth/v1/me`).
+Install from GitHub when you want a package path:
+
+```bash
+npm install github:Wild-Knight-Squadron/passport-navcom
+```
+
+## 5-minute path (layman)
+
+1. Read [navcom.ai/developers](https://navcom.ai/developers). No account required to read.
+2. Log in only to mint a `client_id`. Add a callback URL (`https://…` or `http://localhost` while you develop).
+3. Send the player to NAVCOM with PKCE S256.
+4. On the callback, exchange the code, then call userinfo or `GET /oauth/v1/me`.
 5. Print `sub` and `rsi_handle`.
 
 ```js
@@ -22,7 +32,7 @@ passport.use(
       clientID: process.env.NAVCOM_CLIENT_ID,
       clientSecret: process.env.NAVCOM_CLIENT_SECRET, // omit for public + PKCE apps
       callbackURL: "http://localhost:3000/auth/navcom/callback",
-      // issuer: "https://id-dev.navcom.ai", // when the sandbox exists
+      sandbox: true, // https://id-dev.navcom.ai
     },
     function (accessToken, refreshToken, profile, done) {
       console.log(profile.id, profile.rsi_handle);
@@ -40,20 +50,14 @@ app.get(
 ```
 
 Production issuer: `https://navcom.ai`  
-Sandbox (when live): `https://id-dev.navcom.ai`  
-Protocol guide: [navcom.ai/developers](https://navcom.ai/developers) and [navcom.ai/docs#navcom-id](https://navcom.ai/docs#navcom-id)
+Sandbox: `https://id-dev.navcom.ai` (TLS 526 is expected until the P4 origin cert)  
+Protocol guide: [navcom.ai/developers](https://navcom.ai/developers)
 
 ## For implementers
 
 - Discovery: `GET {issuer}/.well-known/openid-configuration`
-- `code_challenge_method` is **S256** only (`passport-oauth2` PKCE). Plain PKCE is rejected.
+- `code_challenge_method` is **S256** only. Plain PKCE is rejected.
 - Token: `POST {issuer}/oauth/token` (`authorization_code`, `refresh_token`). No `client_credentials`.
-- Profile: `GET {issuer}/oauth/userinfo` or `GET {issuer}/oauth/v1/me` with `Authorization: Bearer …`
-- Default scope list: `openid profile rsi`. The IdP scope for the verified handle is `rsi` (not a separate `rsi.profile` string).
+- Profile: `GET {issuer}/oauth/userinfo` or `GET {issuer}/oauth/v1/me`
+- Default scope list: `openid profile rsi.profile` (`rsi` remains an accepted alias)
 - Do not log tokens or the client secret.
-
-```js
-const { createPair } = require("passport-navcom").pkce;
-const { verifier, challenge } = createPair();
-// challenge goes to /oauth/authorize; verifier is exchanged at /oauth/token
-```

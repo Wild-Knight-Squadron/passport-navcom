@@ -5,8 +5,8 @@ const assert = require("node:assert/strict");
 const { challengeS256, createPair } = require("../lib/pkce");
 const Strategy = require("../lib/strategy");
 
-test("default scopes are openid profile rsi", () => {
-  assert.deepEqual(Strategy.DEFAULT_SCOPE, ["openid", "profile", "rsi"]);
+test("default scopes are openid profile rsi.profile", () => {
+  assert.deepEqual(Strategy.DEFAULT_SCOPE, ["openid", "profile", "rsi.profile"]);
 });
 
 test("production and sandbox issuers", () => {
